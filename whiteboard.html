@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doodle Class - Whiteboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f3ff;
+            padding: 20px;
+            margin: 0;
+        }
+
+        h1 {
+            color: #6546a5;
+            text-align: center;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        button {
+            background: #704bb5;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        input {
+            cursor: pointer;
+        }
+
+        canvas {
+            display: block;
+            background: white;
+            border: 2px solid #704bb5;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 900px;
+            height: 450px;
+            margin: auto;
+            touch-action: none;
+        }
+
+        .back {
+            display: block;
+            margin: 20px auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🎨 Digital Whiteboard</h1>
+
+    <div class="toolbar">
+
+        <label>Colour:</label>
+        <input type="color" id="color" value="#000000">
+
+        <label>Brush Size:</label><label>Shapes:<option value="text">Text Tool</option></label>
+<select id="shape">
+    <option value="pen">Free Draw</option>
+    <option value="circle">Circle</option>
+    <option value="rectangle">Rectangle</option>
+    <option value="line">Straight Line</option>
+</select>
+        <input type="range" id="size"
+               min="1" max="20" value="4">
+
+        <button id="eraser">Eraser</button><button id="undo">↩ Undo</button>
+<button id="redo">↪ Redo</button>
+
+        <button id="clear">Clear Board</button>
+
+        <button id="save">Save Drawing</button>
+        <label>Background:</label>
+<select id="bgColor">
+    <option value="white">White</option>
+    <option value="lightyellow">Yellow</option>
+    <option value="lightpink">Pink</option>
+    <option value="lightblue">Blue</option>
+    <option value="lightgreen">Green</option>
+</select>
+
+    </div>
+
+    <canvas id="board"></canvas>
+
+    <button class="back"
+        onclick="window.location.href='index.html'">
+        ← Back to Dashboard
+    </button>
+
+    <script>
+        const canvas = document.getElementById("board");
+        const ctx = canvas.getContext("2d");
+        const bgColor = document.getElementById("bgColor");
+
+bgColor.addEventListener("change", function() {
+    canvas.style.backgroundColor = bgColor.value;
+});
+        let undoStack = [];
+let redoStack = [];
+
+function saveState() {
+    undoStack.push(canvas.toDataURL());
+    redoStack = [];
+}
+
+function restoreState(data) {
+    const img = new Image();
+
+    img.onload = function() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0);
+    };
+
+    img.src = data;
+}
+
+document.getElementById("undo").onclick = function() {
+    if (undoStack.length > 0) {
+        redoStack.push(canvas.toDataURL());
+        restoreState(undoStack.pop());
+    }
+};
+
+document.getElementById("redo").onclick = function() {
+    if (redoStack.length > 0) {
+        undoStack.push(canvas.toDataURL());
+        restoreState(redoStack.pop());
+    }
+};
+
+        const color = document.getElementById("color");
+        const size = document.getElementById("size");
+
+        let drawing = false;let startX = 0;
+let startY = 0;
+        let erasing = false;
+
+        // Set canvas size
+        function setupCanvas() {
+            const rect = canvas.getBoundingClientRect();
+
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+        }
+
+        setupCanvas();
+
+        function getPosition(event) {
+            const rect = canvas.getBoundingClientRect();
+
+            return {
+                x: event.clientX - rect.left,
+                y: event.clientY - rect.top
+            };
+        }
+
+        const shape = document.getElementById("shape");
+
+canvas.addEventListener("pointerdown", function(event) {
+
+    const pos = getPosition(event);
+
+    // Text Tool
+    if (shape.value === "text") {
+
+        const message = prompt("Enter your text:");
+
+        if (message) {
+            saveState();
+
+            ctx.fillStyle = color.value;
+            ctx.font = `${Number(size.value) * 4}px Arial`;
+
+            ctx.fillText(message, pos.x, pos.y);
+        }
+
+        return;
+    }
+
+    // Drawing tools
+    drawing = true;
+    saveState();
+
+    startX = pos.x;
+    startY = pos.y;
+
+    ctx.beginPath();
+    ctx.moveTo(startX, startY);
+
+    canvas.setPointerCapture(event.pointerId);
+});
+
+canvas.addEventListener("pointermove", function(event) {
+    if (!drawing) return;
+
+    const pos = getPosition(event);
+
+    if (shape.value !== "pen" && !erasing) {
+        return;
+    }
+
+    ctx.strokeStyle = erasing ? "#ffffff" : color.value;
+    ctx.lineWidth = Number(size.value);
+
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+});
+
+canvas.addEventListener("pointerup", function(event) {
+    if (!drawing) return;
+
+    const pos = getPosition(event);
+
+    if (!erasing) {
+        ctx.strokeStyle = color.value;
+        ctx.lineWidth = Number(size.value);
+
+        ctx.beginPath();
+
+        if (shape.value === "circle") {
+            const radius = Math.hypot(
+                pos.x - startX,
+                pos.y - startY
+            );
+
+            ctx.arc(startX, startY, radius, 0, Math.PI * 2);
+        }
+
+        else if (shape.value === "rectangle") {
+            ctx.rect(
+                startX,
+                startY,
+                pos.x - startX,
+                pos.y - startY
+            );
+        }
+
+        else if (shape.value === "line") {
+            ctx.moveTo(startX, startY);
+            ctx.lineTo(pos.x, pos.y);
+        }
+
+        if (shape.value !== "pen") {
+            ctx.stroke();
+        }
+    }
+
+    drawing = false;
+    ctx.closePath();
+});
+
+canvas.addEventListener("pointercancel", function() {
+    drawing = false;
+});
+        canvas.addEventListener("pointercancel", function() {
+            drawing = false;
+        });
+
+        document.getElementById("eraser").onclick = function() {
+            erasing = !erasing;
+            this.textContent = erasing ? "Pen" : "Eraser";
+        };
+
+        document.getElementById("clear").onclick = function() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        };
+
+        document.getElementById("save").onclick = function() {
+            const link = document.createElement("a");
+
+            link.download = "doodle-drawing.png";
+            link.href = canvas.toDataURL("image/png");
+
+            link.click();
+        };
+    </script>
+
+</body>
+</html>
