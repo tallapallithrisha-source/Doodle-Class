@@ -1,119 +1,289 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doodle Class - Whiteboard</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doodle Class - Whiteboard</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f5f3ff;
-            padding: 20px;
-            margin: 0;
-        }
+<style>
+    * {
+    box-sizing: border-box;
+}
 
-        h1 {
-            color: #6546a5;
-            text-align: center;
-        }
+html, body {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 10px;
+    overflow-x: hidden;
+    font-family: Arial, sans-serif;
+    background: #f5f3ff;
+}
 
-        .toolbar {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin: 20px 0;
-        }
+h1 {
+    color: #6546a5;
+    text-align: center;
+    font-size: clamp(20px, 5vw, 32px);
+    overflow-wrap: anywhere;
+    margin: 15px 0;
+}
 
-        button {
-            background: #704bb5;
-            color: white;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 7px;
-            cursor: pointer;
-        }
+.toolbar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+    max-width: 900px;
+    margin: 20px auto;
+}
 
-        input {
-            cursor: pointer;
-        }
+button {
+    background: #704bb5;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+}
 
-        canvas {
-            display: block;
-            background: white;
-            border: 2px solid #704bb5;
-            border-radius: 10px;
-            width: 100%;
-            max-width: 900px;
-            height: 450px;
-            margin: auto;
-            touch-action: none;
-        }
+button:hover {
+    background: #52338e;
+}
 
-        .back {
-            display: block;
-            margin: 20px auto;
-        }
-    </style>
+input, select {
+    cursor: pointer;
+    max-width: 100%;
+}
+
+canvas {
+    display: block;
+    background: white;
+    border: 2px solid #704bb5;
+    border-radius: 10px;
+    width: 100%;
+    max-width: 900px;
+    height: 450px;
+    margin: auto;
+    touch-action: none;
+}
+
+#notesArea {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    min-height: 220px;
+    margin: 15px auto;
+    background: #eeeaff;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.sticky-note {
+    position: absolute;
+    width: min(180px, 90%);
+    min-height: 140px;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 2px 3px 8px #999;
+}
+
+.note-header {
+    cursor: grab;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    user-select: none;
+    touch-action: none;
+}
+
+.sticky-note textarea {
+    width: 100%;
+    height: 75px;
+    border: none;
+    background: transparent;
+    resize: vertical;
+    outline: none;
+    font-size: 14px;
+}
+
+.sticky-note select {
+    max-width: 100%;
+    margin-bottom: 5px;
+}
+
+.sticky-note button {
+    padding: 5px 10px;
+}
+
+.back {
+    display: block;
+    margin: 20px auto;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 8px;
+    }
+
+    .toolbar {
+        gap: 8px;
+        justify-content: center;
+    }
+
+    .toolbar button {
+        font-size: 12px;
+        padding: 8px;
+    }
+
+    canvas {
+        height: 350px;
+    }
+
+    #notesArea {
+        min-height: 220px;
+    }
+}
+</style>
 </head>
 
 <body>
 
-    <h1>🎨 Digital Whiteboard</h1>
+<h1>🎨 Digital Whiteboard</h1>
 
-    <div class="toolbar">
+<div class="toolbar">
 
-        <label>Colour:</label>
-        <input type="color" id="color" value="#000000">
+    <label>Colour:</label>
+    <input type="color" id="color" value="#000000">
 
-        <label>Brush Size:</label><label>Shapes:<option value="text">Text Tool</option></label>
-<select id="shape">
-    <option value="pen">Free Draw</option>
-    <option value="circle">Circle</option>
-    <option value="rectangle">Rectangle</option>
-    <option value="line">Straight Line</option>
-</select>
-        <input type="range" id="size"
-               min="1" max="20" value="4">
+    <label>Shapes:</label>
+    <select id="shape">
+        <option value="pen">Free Draw</option>
+        <option value="circle">Circle</option>
+        <option value="rectangle">Rectangle</option>
+        <option value="line">Straight Line</option>
+        <option value="text">Text Tool</option>
+    </select>
 
-        <button id="eraser">Eraser</button><button id="undo">↩ Undo</button>
-<button id="redo">↪ Redo</button>
+    <label>Brush Size:</label>
+    <input type="range" id="size"
+           min="1" max="20" value="4">
 
-        <button id="clear">Clear Board</button>
+    <button id="eraser">Eraser</button>
+    <button id="undo">↩ Undo</button>
+    <button id="redo">↪ Redo</button><button id="zoomIn">Zoom +</button>
+<button id="zoomOut">Zoom -</button>
+    <button id="clear">Clear Board</button>
+    <button id="save">Save Drawing</button>
 
-        <button id="save">Save Drawing</button>
-        <label>Background:</label>
-<select id="bgColor">
-    <option value="white">White</option>
-    <option value="lightyellow">Yellow</option>
-    <option value="lightpink">Pink</option>
-    <option value="lightblue">Blue</option>
-    <option value="lightgreen">Green</option>
-</select>
+    <label>Background:</label>
+    <select id="bgColor">
+        <option value="white">White</option>
+        <option value="lightyellow">Yellow</option>
+        <option value="lightpink">Pink</option>
+        <option value="lightblue">Blue</option>
+        <option value="lightgreen">Green</option>
+    </select>
 
-    </div>
+</div>
 
-    <canvas id="board"></canvas>
+<canvas id="board"></canvas>
 
-    <button class="back"
-        onclick="window.location.href='index.html'">
-        ← Back to Dashboard
-    </button>
+<div style="text-align:center; margin:15px;">
+    <button id="addNote">+ Add Sticky Note</button>
+</div>
 
-    <script>
-        const canvas = document.getElementById("board");
-        const ctx = canvas.getContext("2d");
-        const bgColor = document.getElementById("bgColor");
+<div id="notesArea"></div>
 
-bgColor.addEventListener("change", function() {
-    canvas.style.backgroundColor = bgColor.value;
-});
-        let undoStack = [];
+<button class="back"
+onclick="window.location.href='index.html'">
+← Back to Dashboard
+</button>
+
+<script>
+const canvas = document.getElementById("board");
+const ctx = canvas.getContext("2d");
+
+const color = document.getElementById("color");
+const size = document.getElementById("size");
+const shape = document.getElementById("shape");
+const bgColor = document.getElementById("bgColor");
+const notesArea = document.getElementById("notesArea");
+
+let drawing = false;
+let erasing = false;
+let startX = 0;
+let startY = 0;
+
+let undoStack = [];
 let redoStack = [];
+let zoomLevel = 1;
+
+document.getElementById("zoomIn").addEventListener("click", function() {
+    zoomLevel += 0.1;
+    canvas.style.transform = `scale(${zoomLevel})`;
+});
+
+document.getElementById("zoomOut").addEventListener("click", function() {
+    if (zoomLevel > 0.5) {
+        zoomLevel -= 0.1;
+        canvas.style.transform = `scale(${zoomLevel})`;
+    }
+});
+
+function setupCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = 450;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+}
+
+setupCanvas();
+
+function getPosition(event) {
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+        x: (event.clientX - rect.left) *
+           (canvas.width / rect.width),
+        y: (event.clientY - rect.top) *
+           (canvas.height / rect.height)
+    };
+}
+
+// Drawing Auto Save
+
+function autoSaveDrawing() {
+    localStorage.setItem(
+        "doodleDrawing",
+        canvas.toDataURL()
+    );
+}
+
+function loadDrawing() {
+    const saved = localStorage.getItem("doodleDrawing");
+
+    if (!saved) return;
+
+    const img = new Image();
+
+    img.onload = function() {
+        ctx.drawImage(img, 0, 0,
+                      canvas.width, canvas.height);
+    };
+
+    img.src = saved;
+}
 
 function saveState() {
     undoStack.push(canvas.toDataURL());
+
+    if (undoStack.length > 30) {
+        undoStack.shift();
+    }
+
     redoStack = [];
 }
 
@@ -123,78 +293,54 @@ function restoreState(data) {
     img.onload = function() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0);
+        autoSaveDrawing();
     };
 
     img.src = data;
 }
 
 document.getElementById("undo").onclick = function() {
-    if (undoStack.length > 0) {
+    if (undoStack.length) {
         redoStack.push(canvas.toDataURL());
         restoreState(undoStack.pop());
     }
 };
 
 document.getElementById("redo").onclick = function() {
-    if (redoStack.length > 0) {
+    if (redoStack.length) {
         undoStack.push(canvas.toDataURL());
         restoreState(redoStack.pop());
     }
 };
 
-        const color = document.getElementById("color");
-        const size = document.getElementById("size");
+// Background
 
-        let drawing = false;let startX = 0;
-let startY = 0;
-        let erasing = false;
+bgColor.value = localStorage.getItem("doodleBackground") || "white";
+canvas.style.backgroundColor = bgColor.value;
 
-        // Set canvas size
-        function setupCanvas() {
-            const rect = canvas.getBoundingClientRect();
+bgColor.addEventListener("change", function() {
+    canvas.style.backgroundColor = bgColor.value;
+    localStorage.setItem("doodleBackground", bgColor.value);
+});
 
-            canvas.width = rect.width;
-            canvas.height = rect.height;
-
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-        }
-
-        setupCanvas();
-
-        function getPosition(event) {
-            const rect = canvas.getBoundingClientRect();
-
-            return {
-                x: event.clientX - rect.left,
-                y: event.clientY - rect.top
-            };
-        }
-
-        const shape = document.getElementById("shape");
+// Drawing
 
 canvas.addEventListener("pointerdown", function(event) {
-
     const pos = getPosition(event);
 
-    // Text Tool
     if (shape.value === "text") {
-
         const message = prompt("Enter your text:");
 
         if (message) {
             saveState();
-
             ctx.fillStyle = color.value;
             ctx.font = `${Number(size.value) * 4}px Arial`;
-
             ctx.fillText(message, pos.x, pos.y);
+            autoSaveDrawing();
         }
-
         return;
     }
 
-    // Drawing tools
     drawing = true;
     saveState();
 
@@ -212,11 +358,9 @@ canvas.addEventListener("pointermove", function(event) {
 
     const pos = getPosition(event);
 
-    if (shape.value !== "pen" && !erasing) {
-        return;
-    }
+    if (shape.value !== "pen" && !erasing) return;
 
-    ctx.strokeStyle = erasing ? "#ffffff" : color.value;
+    ctx.strokeStyle = erasing ? "white" : color.value;
     ctx.lineWidth = Number(size.value);
 
     ctx.lineTo(pos.x, pos.y);
@@ -228,10 +372,9 @@ canvas.addEventListener("pointerup", function(event) {
 
     const pos = getPosition(event);
 
-    if (!erasing) {
+    if (!erasing && shape.value !== "pen") {
         ctx.strokeStyle = color.value;
         ctx.lineWidth = Number(size.value);
-
         ctx.beginPath();
 
         if (shape.value === "circle") {
@@ -245,8 +388,7 @@ canvas.addEventListener("pointerup", function(event) {
 
         else if (shape.value === "rectangle") {
             ctx.rect(
-                startX,
-                startY,
+                startX, startY,
                 pos.x - startX,
                 pos.y - startY
             );
@@ -257,40 +399,196 @@ canvas.addEventListener("pointerup", function(event) {
             ctx.lineTo(pos.x, pos.y);
         }
 
-        if (shape.value !== "pen") {
-            ctx.stroke();
-        }
+        ctx.stroke();
     }
 
     drawing = false;
     ctx.closePath();
+    autoSaveDrawing();
 });
 
 canvas.addEventListener("pointercancel", function() {
     drawing = false;
 });
-        canvas.addEventListener("pointercancel", function() {
-            drawing = false;
+
+// Eraser
+
+document.getElementById("eraser").onclick = function() {
+    erasing = !erasing;
+    this.textContent = erasing ? "Pen" : "Eraser";
+};
+
+// Clear
+
+document.getElementById("clear").onclick = function() {
+    if (confirm("Clear the entire board?")) {
+        saveState();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        autoSaveDrawing();
+    }
+};
+
+// Download
+
+document.getElementById("save").onclick = function() {
+    const link = document.createElement("a");
+    link.download = "doodle-drawing.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+};
+
+// Sticky Notes Auto Save
+
+function saveNotes() {
+    const notes = [];
+
+    document.querySelectorAll(".sticky-note").forEach(note => {
+        notes.push({
+            text: note.querySelector("textarea").value,
+            color: note.dataset.color,
+            x: parseInt(note.style.left) || 10,
+            y: parseInt(note.style.top) || 10
         });
+    });
 
-        document.getElementById("eraser").onclick = function() {
-            erasing = !erasing;
-            this.textContent = erasing ? "Pen" : "Eraser";
-        };
+    localStorage.setItem("doodleNotes", JSON.stringify(notes));
+}
 
-        document.getElementById("clear").onclick = function() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-        };
+function createNote(data = {}) {
+    const note = document.createElement("div");
+    note.className = "sticky-note";
 
-        document.getElementById("save").onclick = function() {
-            const link = document.createElement("a");
+    note.style.left = (data.x ?? 10) + "px";
+    note.style.top = (data.y ?? 10) + "px";
 
-            link.download = "doodle-drawing.png";
-            link.href = canvas.toDataURL("image/png");
+    note.dataset.color = data.color || "#fff3a6";
+    note.style.backgroundColor = note.dataset.color;
 
-            link.click();
-        };
-    </script>
+    const header = document.createElement("div");
+    header.className = "note-header";
+    header.textContent = "↕ Drag Note";
+
+    const noteColor = document.createElement("select");
+
+    const colors = [
+        ["#fff3a6", "Yellow"],
+        ["#ffcce0", "Pink"],
+        ["#bde7ff", "Blue"],
+        ["#c9f7c5", "Green"]
+    ];
+
+    colors.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item[0];
+        option.textContent = item[1];
+        noteColor.appendChild(option);
+    });
+
+    noteColor.value = note.dataset.color;
+
+    noteColor.onchange = function() {
+        note.dataset.color = this.value;
+        note.style.backgroundColor = this.value;
+        saveNotes();
+    };
+
+    const textarea = document.createElement("textarea");
+    textarea.placeholder = "Write your note here...";
+    textarea.value = data.text || "";
+
+    textarea.addEventListener("input", saveNotes);
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "Delete";
+
+    deleteBtn.onclick = function() {
+        note.remove();
+        saveNotes();
+    };
+
+    // Drag and Move
+
+    let dragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    header.addEventListener("pointerdown", function(event) {
+        dragging = true;
+
+        const rect = note.getBoundingClientRect();
+
+        offsetX = event.clientX - rect.left;
+        offsetY = event.clientY - rect.top;
+
+        header.setPointerCapture(event.pointerId);
+    });
+
+    header.addEventListener("pointermove", function(event) {
+        if (!dragging) return;
+
+        const areaRect = notesArea.getBoundingClientRect();
+
+        let x = event.clientX - areaRect.left - offsetX;
+        let y = event.clientY - areaRect.top - offsetY;
+
+        x = Math.max(0, Math.min(x, notesArea.clientWidth - note.offsetWidth));
+        y = Math.max(0, Math.min(y, notesArea.clientHeight - note.offsetHeight));
+
+        note.style.left = x + "px";
+        note.style.top = y + "px";
+    });
+
+    header.addEventListener("pointerup", function() {
+        dragging = false;
+        saveNotes();
+    });
+
+    header.addEventListener("pointercancel", function() {
+        dragging = false;
+        saveNotes();
+    });
+
+    note.appendChild(header);
+    note.appendChild(noteColor);
+    note.appendChild(textarea);
+    note.appendChild(deleteBtn);
+
+    notesArea.appendChild(note);
+    saveNotes();
+}
+
+// Add Note
+
+document.getElementById("addNote").onclick = function() {
+    const count = document.querySelectorAll(".sticky-note").length;
+
+    createNote({
+        x: 10 + (count % 3) * 195,
+        y: 10 + Math.floor(count / 3) * 160
+    });
+};
+
+// Load Saved Notes
+
+function loadNotes() {
+    const saved = localStorage.getItem("doodleNotes");
+
+    if (!saved) return;
+
+    try {
+        JSON.parse(saved).forEach(note => createNote(note));
+    } catch(error) {
+        console.log("Notes could not be loaded.");
+    }
+}
+
+// Start
+
+loadDrawing();
+loadNotes();
+
+
+</script>
 
 </body>
 </html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doodle Class - AI Study Assistant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f5f3ff;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #6546a5;
+        }
+
+        .chat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            min-height: 350px;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        .message {
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 10px;
+            max-width: 85%;
+            white-space: pre-wrap;
+        }
+
+        .user {
+            background: #e8ddff;
+            margin-left: auto;
+        }
+
+        .assistant {
+            background: #f0f0f0;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #704bb5;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #52338e;
+        }
+
+        .back {
+            background: #555;
+        }
+
+        @media(max-width: 500px) {
+            .input-area {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🤖 AI Study Assistant</h1>
+    <p>Ask questions and understand difficult topics.</p>
+
+    <button class="back" onclick="goBack()">
+        ← Back to Dashboard
+    </button>
+
+    <div class="chat-box" id="chatBox">
+        <div class="message assistant">
+            Hello Student! 👋
+            Ask me your study questions.
+        </div>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="userInput"
+               placeholder="Type your question here...">
+
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+</div>
+
+<script>
+    function sendMessage() {
+        const input = document.getElementById("userInput");
+        const chatBox = document.getElementById("chatBox");
+
+        const question = input.value.trim();
+
+        if (question === "") {
+            alert("Please enter your question!");
+            return;
+        }
+
+        const userMessage = document.createElement("div");
+        userMessage.className = "message user";
+        userMessage.textContent = question;
+
+        chatBox.appendChild(userMessage);
+
+        const reply = document.createElement("div");
+        reply.className = "message assistant";
+        reply.textContent =
+            "Thanks for your question! AI connection is coming soon.";
+
+        chatBox.appendChild(reply);
+
+        input.value = "";
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function goBack() {
+        window.location.href = "index.html";
+    }
+</script>
+
+</body>
+</html>

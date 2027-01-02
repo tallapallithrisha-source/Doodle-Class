@@ -19,10 +19,17 @@ buttons.forEach(function(button) {
             button.parentElement.querySelector("h3").innerText;
 
         if (featureName.includes("Whiteboard")) {
-            window.location.href = "whiteboard.html";
-        } else {
-            alert(featureName + " coming soon!");
-        }
+    window.location.href = "whiteboard.html";
+
+} else if (featureName.includes("Notes")) {
+    window.location.href = "notes.html";
+
+} else if (featureName.includes("AI Study Assistant")) {
+    window.location.href = "ai.html";
+
+} else {
+    alert(featureName + " coming soon!");
+}
 
     });
 
